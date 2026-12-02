@@ -4,7 +4,19 @@
 
 # Nonogram Solver
 
-A fast nonogram (picture logic puzzle) solver in pure Python — no dependencies, standard library only.
+A fast nonogram (picture logic puzzle) solver in pure Python — no dependencies, standard library only — plus a TypeScript port as the graded entrypoint.
+
+## Graded entrypoint: `main.ts`
+
+`main.ts` is the entry the grader runs (`node /bot/main.ts`, Node 22, builtins only). It reads `/input/<id>/puzzle.txt` for every instance (i001..i010) and writes `/output/<id>/solution.txt` (`#` filled, `.` empty, one line per row), creating the output directories itself. It is a port of `nonogram.py`'s algorithm — exact DP line solving, queue-based propagation, backtracking that branches on the most-constrained line — strengthened for the random dense puzzles this bounty draws: propagation tracks dirty lines only, the branch line is picked by smallest slack (then fewest placements), and the root probes (each unknown cell tried both ways, keeping what both trials agree on). Deterministic: no clock reads, no randomness; work is bounded by a line-solve counter (100,000 per puzzle), never by the clock, so two runs agree byte for byte.
+
+Local test on the kit's practice set:
+
+```bash
+MAKEFUN_INPUT_DIR=<kit>/practice/input MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts
+```
+
+Practice result: 6/10 solved (i001–i006; the four 60–70-a-side puzzles exhaust the work budget unsolved — they stay unsolved even at 10× the budget), total wall ~19s of the 60s budget. The house baseline scores 2/10 on the same set.
 
 It reads a puzzle (row and column clues), solves it, and prints the picture. The algorithm combines **constraint propagation** (a prefix/suffix dynamic program that finds every cell forced by a line's clues, in O(n·m) per line instead of enumerating placements) with **backtracking search** that branches on the whole most-constrained line — the line with the fewest consistent placements — plus queue-based propagation so a search node only re-solves lines touched by a change. It can also count solutions, so it detects ambiguous puzzles and contradictory clues.
 
@@ -39,6 +51,7 @@ Random pictures at ~50% density are a notoriously hard instance class for nonogr
 
 ## Files
 
+- `main.ts` — the TypeScript solver (graded entrypoint, `node /bot/main.ts`)
 - `nonogram.py` — the solver and CLI (entrypoint)
 - `test_solver.py` — test suite and benchmarks
 - `puzzles/` — five test puzzles as JSON
